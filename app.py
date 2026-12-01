@@ -5,7 +5,7 @@ from service import FoodSafetyService
 
 st.set_page_config(page_title='FoodSafeDB',page_icon='🍽️',layout='wide')
 st.title('FoodSafeDB')
-st.caption('NYC food inspection explorer • Independent educational project • Follow-ups are local notes, not official enforcement records.')
+st.caption('Restaurant inspection analytics and compliance follow-up tracking')
 db=Database(); svc=FoodSafetyService(db)
 page=st.sidebar.radio('Navigation',['Overview','Restaurant explorer','Local follow-ups'])
 
@@ -30,7 +30,7 @@ try:
         with right:
             st.subheader('Most frequent violation codes'); chart('SELECT v.code,SUM(iv.source_row_count) AS citations FROM inspection_violations iv JOIN violations v USING(violation_id) GROUP BY v.code ORDER BY citations DESC LIMIT 10','code')
         st.subheader('Restaurants by borough'); chart("SELECT COALESCE(borough,'Unknown') AS borough,COUNT(*) AS restaurants FROM restaurants GROUP BY COALESCE(borough,'Unknown')",'borough')
-        st.caption('All counts describe the imported sample, not the entire city. Inspection grades are historical, not necessarily current.')
+        st.caption('Source: NYC Open Data (DOHMH). Statistics reflect the imported sample; inspection grades are historical.')
     elif page=='Restaurant explorer':
         boroughs=['']+[r['borough'] for r in db.query('SELECT DISTINCT borough FROM restaurants WHERE borough IS NOT NULL AND borough<>\'\' ORDER BY borough')]
         grades=['']+[r['grade'] for r in db.query('SELECT DISTINCT grade FROM inspections WHERE grade IS NOT NULL AND grade<>\'\' ORDER BY grade')]
@@ -41,7 +41,7 @@ try:
             selected=st.selectbox('Inspection history',list(labels),format_func=labels.get)
             st.dataframe(df(svc.history(selected)),hide_index=True); st.subheader('Violation history'); st.dataframe(df(svc.citations(selected)),hide_index=True)
     else:
-        st.warning('These records are created by you and are not NYC DOHMH compliance actions.')
+        st.info('Follow-ups are managed within FoodSafeDB and are separate from official NYC inspection and enforcement records.')
         mode=st.radio('Action',['Create','Edit / delete'],horizontal=True)
         statuses=['Open','In progress','Closed']
         if mode=='Create':

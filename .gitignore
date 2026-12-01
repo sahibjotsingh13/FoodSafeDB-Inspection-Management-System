@@ -5,3 +5,8 @@ __pycache__/
 data/
 sql/permissions.local.sql
 .pytest_cache/
+
+# Private preparation notes and local configuration
+/INTERVIEW.md
+/.env.*
+!/.env.example
